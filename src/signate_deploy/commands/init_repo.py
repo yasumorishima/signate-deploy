@@ -119,15 +119,19 @@ jobs:
         run: python "${{ inputs.competition_dir }}/train.py"
 
       - name: Submit
+        env:
+          COMPETITION_DIR: ${{ inputs.competition_dir }}
+          MEMO: ${{ inputs.memo }}
         run: |
           python - <<'EOF'
-          import json, subprocess
-          config = json.load(open("${{ inputs.competition_dir }}/signate-config.json"))
+          import json, os, subprocess
+          competition_dir = os.environ["COMPETITION_DIR"]
+          config = json.load(open(f"{competition_dir}/signate-config.json"))
           subprocess.run([
               "signate", "submit",
-              "${{ inputs.competition_dir }}/submission.csv",
               "--task_key", config["task_key"],
-              "--memo", "${{ inputs.memo }}",
+              "--path", f"{competition_dir}/submission.csv",
+              "--memo", os.environ["MEMO"],
           ], check=True)
           EOF
 
