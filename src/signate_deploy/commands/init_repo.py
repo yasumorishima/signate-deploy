@@ -238,7 +238,7 @@ def init_repo(force):
         if path.exists() and not force:
             click.echo(f"  Skip: {path} (既に存在。--force で上書き)")
         else:
-            path.write_text(content)
+            path.write_text(content, encoding="utf-8")
             created.append(str(path))
             click.echo(f"  Created: {path}")
 
@@ -249,7 +249,7 @@ def init_repo(force):
     if refresh_script_path.exists() and not force:
         click.echo(f"  Skip: {refresh_script_path} (既に存在。--force で上書き)")
     else:
-        refresh_script_path.write_text(REFRESH_TOKEN_SCRIPT)
+        refresh_script_path.write_text(REFRESH_TOKEN_SCRIPT, encoding="utf-8")
         created.append(str(refresh_script_path))
         click.echo(f"  Created: {refresh_script_path}")
 
@@ -257,17 +257,18 @@ def init_repo(force):
     gitignore_path = Path(".gitignore")
     marker = "# === signate-deploy ==="
     if gitignore_path.exists():
-        existing = gitignore_path.read_text()
+        # earlier versions wrote this section in the system encoding; only the ASCII marker matters
+        existing = gitignore_path.read_text(encoding="utf-8", errors="replace")
         if marker in existing and not force:
             click.echo(f"  Skip: {gitignore_path} (signate-deployセクション追加済み)")
         else:
             if marker not in existing:
-                with open(gitignore_path, "a") as f:
+                with open(gitignore_path, "a", encoding="utf-8") as f:
                     f.write("\n" + GITIGNORE_ADDITIONS)
                 created.append(f"{gitignore_path} (追記)")
                 click.echo(f"  Updated: {gitignore_path}")
     else:
-        gitignore_path.write_text(GITIGNORE_ADDITIONS)
+        gitignore_path.write_text(GITIGNORE_ADDITIONS, encoding="utf-8")
         created.append(str(gitignore_path))
         click.echo(f"  Created: {gitignore_path}")
 
