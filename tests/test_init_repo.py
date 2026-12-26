@@ -95,3 +95,15 @@ def test_submit_step_calls_signate_with_its_real_options(tmp_path, memo):
     assert out.returncode == 0, out.stderr
     assert json.loads(out.stdout) == {
         "cmd": "submit", "task_key": "abc123", "path": "my-comp/submission.csv", "memo": memo}
+
+
+@pytest.mark.skipif(sys.version_info < (3, 10), reason="EncodingWarning is new in 3.10")
+@pytest.mark.parametrize("args", [["init-repo"], ["init-repo", "--force"], ["init", "comp", "--task-key", "k"]])
+def test_generated_files_do_not_depend_on_the_system_encoding(tmp_path, args):
+    """On Japanese Windows the default is cp932, and a script written that way does not run on Actions."""
+    (tmp_path / ".gitignore").write_bytes("# \u65e5\u672c\u8a9e\n".encode("cp932"))
+    code = ("import warnings; from signate_deploy.cli import main; "
+            "warnings.simplefilter('error', EncodingWarning); main(%r)" % (args,))
+    out = subprocess.run([sys.executable, "-X", "warn_default_encoding", "-c", code],
+                         cwd=tmp_path, capture_output=True, text=True, encoding="utf-8")
+    assert out.returncode == 0, out.stderr

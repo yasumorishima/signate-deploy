@@ -113,19 +113,19 @@ def init(competition_dir, task_key, file_key):
     config["file_keys"] = file_keys
 
     config_path = dir_path / "signate-config.json"
-    with open(config_path, "w") as f:
+    with open(config_path, "w", encoding="utf-8") as f:
         json.dump(config, f, indent=2, ensure_ascii=False)
         f.write("\n")
     click.echo(f"  Created: {config_path}")
 
     # train.py
     train_path = dir_path / "train.py"
-    train_path.write_text(TRAIN_TEMPLATE.format(competition_dir=competition_dir))
+    train_path.write_text(TRAIN_TEMPLATE.format(competition_dir=competition_dir), encoding="utf-8")
     click.echo(f"  Created: {train_path}")
 
     # requirements.txt
     req_path = dir_path / "requirements.txt"
-    req_path.write_text(REQUIREMENTS_TEMPLATE)
+    req_path.write_text(REQUIREMENTS_TEMPLATE, encoding="utf-8")
     click.echo(f"  Created: {req_path}")
 
     click.echo("")
